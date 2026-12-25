@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings &amp; Theme — Obsidian Calculator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian-black': '#09090B',
+        'display-border': '#1F1F23',
+        'number-surface': '#18181B',
+        'number-border': '#27272A',
+        'function-surface': '#27272A',
+        'amber-orange': '#FF9F0A',
+        'pure-white': '#FFFFFF',
+        'primary-text': '#FAFAFA',
+        'muted-text': '#A1A1AA',
+        'dark-background': '#09090B',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#18181B',
+        'dark-on-surface': '#FAFAFA',
+        'dark-surface-variant': '#27272A',
+        'dark-on-surface-variant': '#FAFAFA',
+        'dark-outline': '#27272A',
+        'dark-outline-variant': '#1F1F23',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'squircle': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-grid': '12px',
+        'gutter-md': '16px',
+        'page-margin': '20px',
+        'gutter-lg': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'expression': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'keypad-label': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'expression-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'key-press': '100ms',
+        'mode-switch': '200ms',
+      },
+      transitionDelay: {
+        'key-press': '0ms',
+        'mode-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'key-press': 'ease-out',
+        'mode-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-obsidian-black text-primary-text font-body antialiased selection:bg-amber-orange selection:text-pure-white">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-obsidian-black flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-md border-b border-display-border flex items-center justify-between gap-gutter-sm">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to calculator" class="h-10 w-10 rounded-full bg-number-surface border border-number-border text-primary-text flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+        <span class="material-symbols-outlined text-expression-md" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <h1 class="font-display text-expression-md font-bold text-primary-text">
+        <span data-design-text-token="expression-md">Settings</span>
+      </h1>
+
+      <div class="w-10" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Settings Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Appearance & Theme Section -->
+      <section aria-labelledby="section-appearance" class="flex flex-col gap-gutter-sm">
+        <h2 id="section-appearance" class="font-label text-label-sm text-muted-text uppercase tracking-wider px-gutter-xs">
+          <span data-design-text-token="label-sm">Appearance &amp; Theme</span>
+        </h2>
+
+        <div class="rounded-md bg-number-surface border border-number-border p-gutter-md flex flex-col gap-gutter-md">
+          <!-- Theme Mode Cards -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Color Theme</span>
+            <div class="grid grid-cols-3 gap-gutter-sm" role="radiogroup" aria-label="Color theme">
+              <button type="button" role="radio" aria-checked="true" data-theme-opt="obsidian" class="p-gutter-sm rounded-DEFAULT bg-obsidian-black border border-amber-orange flex flex-col items-center gap-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+                <span class="w-6 h-6 rounded-full bg-obsidian-black border border-number-border flex items-center justify-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-orange"></span>
+                </span>
+                <span class="font-label text-label-sm text-primary-text" data-design-text-token="label-sm">Obsidian</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-theme-opt="graphite" class="p-gutter-sm rounded-DEFAULT bg-obsidian-black border border-number-border flex flex-col items-center gap-gutter-xs transition-colors duration-mode-switch ease-mode-switch hover:border-muted-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+                <span class="w-6 h-6 rounded-full bg-function-surface border border-number-border flex items-center justify-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary-text"></span>
+                </span>
+                <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Graphite</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-theme-opt="system" class="p-gutter-sm rounded-DEFAULT bg-obsidian-black border border-number-border flex flex-col items-center gap-gutter-xs transition-colors duration-mode-switch ease-mode-switch hover:border-muted-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+                <span class="w-6 h-6 rounded-full bg-number-surface border border-number-border flex items-center justify-center">
+                  <span class="material-symbols-outlined text-label-sm text-muted-text" aria-hidden="true">contrast</span>
+                </span>
+                <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">System</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-display-border"></div>
+
+          <!-- Button Shape Segmented Control -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Key Shape</span>
+            <div role="tablist" aria-label="Key shape" class="inline-flex items-center p-gutter-xs rounded-full bg-obsidian-black border border-number-border gap-gutter-xs">
+              <button type="button" role="tab" aria-selected="true" data-shape-opt="squircle" class="px-gutter-sm py-gutter-xs rounded-full bg-function-surface text-primary-text font-label text-label-sm transition-colors duration-mode-switch ease-mode-switch">
+                <span data-design-text-token="label-sm">Squircle</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-shape-opt="circle" class="px-gutter-sm py-gutter-xs rounded-full bg-transparent text-muted-text font-label text-label-sm transition-colors duration-mode-switch ease-mode-switch">
+                <span data-design-text-token="label-sm">Circle</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Display & Precision Section -->
+      <section aria-labelledby="section-display" class="flex flex-col gap-gutter-sm">
+        <h2 id="section-display" class="font-label text-label-sm text-muted-text uppercase tracking-wider px-gutter-xs">
+          <span data-design-text-token="label-sm">Display &amp; Precision</span>
+        </h2>
+
+        <div class="rounded-md bg-number-surface border border-number-border divide-y divide-display-border">
+          <!-- Decimal Places -->
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Decimal Precision</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Rounding for final results</span>
+            </div>
+            <div role="tablist" aria-label="Decimal precision" class="inline-flex items-center p-gutter-xs rounded-full bg-obsidian-black border border-number-border gap-gutter-xs">
+              <button type="button" role="tab" aria-selected="true" data-prec="2" class="px-gutter-sm py-gutter-xs rounded-full bg-function-surface text-primary-text font-label text-label-sm tabular-nums">
+                <span data-design-text-token="label-sm">2</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-prec="4" class="px-gutter-sm py-gutter-xs rounded-full bg-transparent text-muted-text font-label text-label-sm tabular-nums">
+                <span data-design-text-token="label-sm">4</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-prec="auto" class="px-gutter-sm py-gutter-xs rounded-full bg-transparent text-muted-text font-label text-label-sm">
+                <span data-design-text-token="label-sm">Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thousands Separator -->
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Thousands Separator</span>
+              <span class="font-label text-label-sm text-muted-text tabular-nums" data-design-text-token="label-sm">Format as 15,207.50</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Thousands separator" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-amber-orange p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-pure-white transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+
+          <!-- Last Result Pill -->
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Last Result Badge</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Show prior answer above formula</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Last result badge" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-amber-orange p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-pure-white transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interaction & Feedback Section -->
+      <section aria-labelledby="section-interaction" class="flex flex-col gap-gutter-sm">
+        <h2 id="section-interaction" class="font-label text-label-sm text-muted-text uppercase tracking-wider px-gutter-xs">
+          <span data-design-text-token="label-sm">Interaction &amp; Feedback</span>
+        </h2>
+
+        <div class="rounded-md bg-number-surface border border-number-border divide-y divide-display-border">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Haptic Feedback</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Tactile pulse on keypad tap</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Haptic feedback" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-amber-orange p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-pure-white transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Keypress Sound</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Subtle click audio on input</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Keypress sound" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-function-surface p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-0 rounded-full bg-primary-text transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data & Reset -->
+      <section aria-label="Reset options" class="mt-auto pt-gutter-sm flex flex-col items-center gap-gutter-sm">
+        <button type="button" id="btn-reset-defaults" class="w-full py-gutter-md px-gutter-md rounded-md bg-number-surface border border-number-border text-amber-orange font-body text-body-md flex items-center justify-center gap-gutter-xs transition-colors duration-key-press ease-key-press hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="body-md">Reset Preferences to Default</span>
+        </button>
+
+        <span class="font-label text-label-sm text-muted-text tabular-nums" data-design-text-token="label-sm">
+          Obsidian Calculator v2.4.0
+        </span>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.toggle-switch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const checked = btn.getAttribute('aria-checked') === 'true';
+          const next = !checked;
+          btn.setAttribute('aria-checked', String(next));
+          const knob = btn.querySelector('.toggle-knob');
+          if (next) {
+            btn.classList.remove('bg-function-surface');
+            btn.classList.add('bg-amber-orange');
+            knob.classList.remove('translate-x-0', 'bg-primary-text');
+            knob.classList.add('translate-x-5', 'bg-pure-white');
+          } else {
+            btn.classList.remove('bg-amber-orange');
+            btn.classList.add('bg-function-surface');
+            knob.classList.remove('translate-x-5', 'bg-pure-white');
+            knob.classList.add('translate-x-0', 'bg-primary-text');
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-theme-opt]').forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('[data-theme-opt]').forEach((c) => {
+            c.setAttribute('aria-checked', 'false');
+            c.classList.remove('border-amber-orange');
+            c.classList.add('border-number-border');
+          });
+          card.setAttribute('aria-checked', 'true');
+          card.classList.remove('border-number-border');
+          card.classList.add('border-amber-orange');
+        });
+      });
+
+      function bindTabGroup(selector) {
+        const tabs = document.querySelectorAll(selector);
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            tabs.forEach((t) => {
+              t.setAttribute('aria-selected', 'false');
+              t.classList.remove('bg-function-surface', 'text-primary-text');
+              t.classList.add('bg-transparent', 'text-muted-text');
+            });
+            tab.setAttribute('aria-selected', 'true');
+            tab.classList.remove('bg-transparent', 'text-muted-text');
+            tab.classList.add('bg-function-surface', 'text-primary-text');
+          });
+        });
+      }
+
+      bindTabGroup('[data-shape-opt]');
+      bindTabGroup('[data-prec]');
+    })();
+  </script>
+
+
+</body></html>

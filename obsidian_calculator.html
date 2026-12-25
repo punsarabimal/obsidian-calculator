@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Calculator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian-black': '#09090B',
+        'display-border': '#1F1F23',
+        'number-surface': '#18181B',
+        'number-border': '#27272A',
+        'function-surface': '#27272A',
+        'amber-orange': '#FF9F0A',
+        'pure-white': '#FFFFFF',
+        'primary-text': '#FAFAFA',
+        'muted-text': '#A1A1AA',
+        'dark-background': '#09090B',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#18181B',
+        'dark-on-surface': '#FAFAFA',
+        'dark-surface-variant': '#27272A',
+        'dark-on-surface-variant': '#FAFAFA',
+        'dark-outline': '#27272A',
+        'dark-outline-variant': '#1F1F23',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'squircle': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-grid': '12px',
+        'gutter-md': '16px',
+        'page-margin': '20px',
+        'gutter-lg': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'expression': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'keypad-label': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'expression-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'key-press': '100ms',
+        'mode-switch': '200ms',
+      },
+      transitionDelay: {
+        'key-press': '0ms',
+        'mode-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'key-press': 'ease-out',
+        'mode-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes cursor-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .animate-cursor-blink {
+      animation: cursor-blink 1.1s infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-cursor-blink {
+        animation: none;
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian-black text-primary-text font-body antialiased selection:bg-amber-orange selection:text-pure-white">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-obsidian-black flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header Bar -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <!-- History Clock Icon Button -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-history" aria-label="Calculation history" class="h-10 w-10 rounded-full bg-number-surface border border-number-border text-primary-text flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+        <span class="material-symbols-outlined text-expression-md" aria-hidden="true">history</span>
+      </button>
+
+      <!-- Centered Segmented Pill Toggle -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Calculator mode" class="inline-flex items-center p-gutter-xs rounded-full bg-number-surface border border-number-border gap-gutter-xs">
+          <button role="tab" id="tab-standard" aria-selected="true" aria-controls="panel-standard" tabindex="0" class="px-gutter-md py-gutter-xs rounded-full bg-function-surface text-primary-text font-body text-body-md transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="body-md">Standard</span>
+          </button>
+          <button role="tab" id="tab-scientific" aria-selected="false" aria-controls="panel-scientific" tabindex="-1" class="px-gutter-md py-gutter-xs rounded-full bg-transparent text-muted-text hover:text-primary-text font-body text-body-md transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="body-md">Scientific</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unit Converter Icon Button -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-converter" aria-label="Unit converter" class="h-10 w-10 rounded-full bg-number-surface border border-number-border text-primary-text flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+        <span class="material-symbols-outlined text-expression-md" aria-hidden="true">straighten</span>
+      </button>
+    </header>
+
+    <!-- Calculation Display Area (Upper ~35%) -->
+    <main class="flex-1 flex flex-col">
+      <section aria-label="Calculation display" class="flex-[35] min-h-[240px] px-page-margin pb-gutter-lg pt-gutter-md bg-obsidian-black border-b border-display-border flex flex-col items-end justify-end gap-gutter-sm">
+        <!-- Subtle Floating Pill Badge -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" id="last-result-badge" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-number-surface border border-number-border text-muted-text font-label text-label-sm tabular-nums">
+          <span data-design-text-token="label-sm">Last: 4,320.00</span>
+        </span>
+
+        <!-- Secondary Calculation Expression -->
+        <div id="calc-expression" class="w-full text-right font-expression text-expression-md font-normal text-muted-text tabular-nums tracking-normal break-all">
+          <span data-design-text-token="expression-md">12,450 × 1.15 + 890</span>
+        </div>
+
+        <!-- Main Active Result Display with Subtle Blinking Cursor -->
+        <div class="w-full flex items-center justify-end gap-gutter-xs">
+          <div id="calc-result" class="text-right font-display text-display-lg font-bold text-primary-text tabular-nums leading-none">
+            <span data-design-text-token="display-lg">15,207.50</span>
+          </div>
+          <span aria-hidden="true" class="inline-block w-0.5 h-12 rounded-full bg-amber-orange animate-cursor-blink"></span>
+        </div>
+      </section>
+
+      <!-- Interactive Keypad Grid (Lower ~65%) -->
+      <section id="panel-standard" role="tabpanel" aria-labelledby="tab-standard" aria-label="Calculator keypad" class="flex-[65] px-page-margin pt-gutter-lg pb-gutter-lg flex flex-col justify-end">
+        <!-- Scientific Quick Row (Hidden by default in Standard mode) -->
+        <div id="scientific-row" hidden class="grid grid-cols-4 gap-gutter-grid mb-gutter-grid">
+          <button type="button" data-sci="sin" class="h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">sin</span>
+          </button>
+          <button type="button" data-sci="cos" class="h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">cos</span>
+          </button>
+          <button type="button" data-sci="sqrt" class="h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">√</span>
+          </button>
+          <button type="button" data-sci="pi" class="h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">π</span>
+          </button>
+        </div>
+
+        <!-- 4x5 Main Keypad Grid -->
+        <div class="grid grid-cols-4 gap-gutter-grid">
+          <!-- Row 1: AC, +/-, %, ÷ -->
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" data-action="clear" class="h-[72px] rounded-squircle bg-function-surface text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">AC</span>
+          </button>
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" data-action="negate" aria-label="Toggle sign" class="h-[72px] rounded-squircle bg-function-surface text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">+/-</span>
+          </button>
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" data-action="percent" aria-label="Percent" class="h-[72px] rounded-squircle bg-function-surface text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">%</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="/" aria-label="Divide" class="h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">÷</span>
+          </button>
+
+          <!-- Row 2: 7, 8, 9, × -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="7" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">7</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="8" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">8</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="9" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">9</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="*" aria-label="Multiply" class="h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">×</span>
+          </button>
+
+          <!-- Row 3: 4, 5, 6, − -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="4" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">4</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="5" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">5</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="6" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">6</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="-" aria-label="Subtract" class="h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">−</span>
+          </button>
+
+          <!-- Row 4: 1, 2, 3, + -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="1" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">1</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="2" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">2</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="3" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">3</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="+" aria-label="Add" class="h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">+</span>
+          </button>
+
+          <!-- Row 5: Backspace, 0, ., = -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-action="backspace" aria-label="Backspace" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span class="material-symbols-outlined text-keypad-label" aria-hidden="true">backspace</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="0" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">0</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="." aria-label="Decimal point" class="h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">.</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-action="equals" aria-label="Equals" class="h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">=</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabStandard = document.getElementById('tab-standard');
+      const tabScientific = document.getElementById('tab-scientific');
+      const sciRow = document.getElementById('scientific-row');
+
+      const exprEl = document.querySelector('#calc-expression span');
+      const resultEl = document.querySelector('#calc-result span');
+      const badgeEl = document.querySelector('#last-result-badge span');
+
+      let currentExpr = '12450*1.15+890';
+      let lastResult = '4,320.00';
+      let evaluated = true;
+
+      function formatDisplayNumber(num) {
+        if (!Number.isFinite(num)) return 'Error';
+        const parts = num.toFixed(2).replace(/\.00$/, '.00').split('.');
+        parts[0] = Number(parts[0]).toLocaleString('en-US');
+        return parts.length > 1 ? parts[0] + '.' + parts[1] : parts[0];
+      }
+
+      function formatExpression(raw) {
+        return raw
+          .replace(/\*/g, ' × ')
+          .replace(/\//g, ' ÷ ')
+          .replace(/\+/g, ' + ')
+          .replace(/-/g, ' − ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function setTab(mode) {
+        const isSci = mode === 'scientific';
+        tabStandard.setAttribute('aria-selected', String(!isSci));
+        tabStandard.tabIndex = isSci ? -1 : 0;
+        tabScientific.setAttribute('aria-selected', String(isSci));
+        tabScientific.tabIndex = isSci ? 0 : -1;
+
+        if (isSci) {
+          tabScientific.classList.add('bg-function-surface', 'text-primary-text');
+          tabScientific.classList.remove('bg-transparent', 'text-muted-text');
+          tabStandard.classList.remove('bg-function-surface', 'text-primary-text');
+          tabStandard.classList.add('bg-transparent', 'text-muted-text');
+          sciRow.hidden = false;
+        } else {
+          tabStandard.classList.add('bg-function-surface', 'text-primary-text');
+          tabStandard.classList.remove('bg-transparent', 'text-muted-text');
+          tabScientific.classList.remove('bg-function-surface', 'text-primary-text');
+          tabScientific.classList.add('bg-transparent', 'text-muted-text');
+          sciRow.hidden = true;
+        }
+      }
+
+      tabStandard.addEventListener('click', () => setTab('standard'));
+      tabScientific.addEventListener('click', () => setTab('scientific'));
+
+      document.querySelectorAll('[data-digit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const digit = btn.getAttribute('data-digit');
+          if (evaluated) {
+            currentExpr = digit === '.' ? '0.' : digit;
+            evaluated = false;
+          } else {
+            currentExpr += digit;
+          }
+          exprEl.textContent = formatExpression(currentExpr);
+          resultEl.textContent = currentExpr;
+        });
+      });
+
+      document.querySelectorAll('[data-op]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const op = btn.getAttribute('data-op');
+          if (evaluated) {
+            currentExpr = resultEl.textContent.replace(/,/g, '') + op;
+            evaluated = false;
+          } else {
+            currentExpr = currentExpr.replace(/[+\-*/]$/, '') + op;
+          }
+          exprEl.textContent = formatExpression(currentExpr);
+        });
+      });
+
+      document.querySelector('[data-action="clear"]').addEventListener('click', () => {
+        currentExpr = '';
+        evaluated = false;
+        exprEl.textContent = '0';
+        resultEl.textContent = '0';
+      });
+
+      document.querySelector('[data-action="backspace"]').addEventListener('click', () => {
+        if (evaluated || currentExpr.length <= 1) {
+          currentExpr = '';
+          exprEl.textContent = '0';
+          resultEl.textContent = '0';
+          evaluated = false;
+        } else {
+          currentExpr = currentExpr.slice(0, -1);
+          exprEl.textContent = formatExpression(currentExpr);
+          resultEl.textContent = currentExpr;
+        }
+      });
+
+      document.querySelector('[data-action="negate"]').addEventListener('click', () => {
+        const val = parseFloat(resultEl.textContent.replace(/,/g, ''));
+        if (!isNaN(val)) {
+          const negated = -val;
+          resultEl.textContent = formatDisplayNumber(negated);
+          currentExpr = String(negated);
+        }
+      });
+
+      document.querySelector('[data-action="percent"]').addEventListener('click', () => {
+        const val = parseFloat(resultEl.textContent.replace(/,/g, ''));
+        if (!isNaN(val)) {
+          const pct = val / 100;
+          resultEl.textContent = String(pct);
+          currentExpr = String(pct);
+        }
+      });
+
+      document.querySelector('[data-action="equals"]').addEventListener('click', () => {
+        try {
+          const sanitized = currentExpr.replace(/[^0-9+\-*/.()]/g, '');
+          if (!sanitized) return;
+          const computed = Function('"use strict";return (' + sanitized + ')')();
+          lastResult = resultEl.textContent;
+          badgeEl.textContent = 'Last: ' + lastResult;
+          exprEl.textContent = formatExpression(currentExpr);
+          resultEl.textContent = formatDisplayNumber(computed);
+          evaluated = true;
+        } catch (e) {
+          resultEl.textContent = 'Error';
+          evaluated = true;
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
