@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Obsidian Calculator</title>
+  <link rel="stylesheet" href="./assets/tailwind.css">
+</head>
+<body class="bg-obsidian-black text-primary-text font-body antialiased selection:bg-amber-orange selection:text-pure-white">
+
+  <!-- Main Calculator Screen -->
+  <div id="screen-calculator" class="min-h-screen w-full max-w-md mx-auto bg-obsidian-black flex flex-col justify-between safe-area-shell">
+
+    <!-- Top Header Bar -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <!-- History Clock Icon Button (Tap: History, Long-press: Settings) -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-history" aria-label="Calculation history (hold for settings)" class="h-10 w-10 rounded-full bg-number-surface border border-number-border text-primary-text flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+        <span class="material-symbols-outlined text-expression-md" aria-hidden="true">history</span>
+      </button>
+
+      <!-- Centered Segmented Pill Toggle -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Calculator mode" class="inline-flex items-center p-gutter-xs rounded-full bg-number-surface border border-number-border gap-gutter-xs">
+          <button role="tab" id="tab-standard" aria-selected="true" aria-controls="panel-standard" tabindex="0" class="px-gutter-md py-gutter-xs rounded-full bg-function-surface text-primary-text font-body text-body-md transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="body-md">Standard</span>
+          </button>
+          <button role="tab" id="tab-scientific" aria-selected="false" aria-controls="panel-scientific" tabindex="-1" class="px-gutter-md py-gutter-xs rounded-full bg-transparent text-muted-text hover:text-primary-text font-body text-body-md transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="body-md">Scientific</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unit Converter Icon Button -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-converter" aria-label="Unit converter" class="h-10 w-10 rounded-full bg-number-surface border border-number-border text-primary-text flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+        <span class="material-symbols-outlined text-expression-md" aria-hidden="true">straighten</span>
+      </button>
+    </header>
+
+    <!-- Calculation Display Area (Upper ~35%) -->
+    <main class="flex-1 flex flex-col">
+      <section aria-label="Calculation display" class="flex-[35] min-h-[240px] px-page-margin pb-gutter-lg pt-gutter-md bg-obsidian-black border-b border-display-border flex flex-col items-end justify-end gap-gutter-sm">
+        <!-- Subtle Floating Pill Badge -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" id="last-result-badge" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-number-surface border border-number-border text-muted-text font-label text-label-sm tabular-nums">
+          <span data-design-text-token="label-sm">Last: 0</span>
+        </span>
+
+        <!-- Secondary Calculation Expression -->
+        <div id="calc-expression" class="w-full text-right font-expression text-expression-md font-normal text-muted-text tabular-nums tracking-normal break-all">
+          <span data-design-text-token="expression-md">0</span>
+        </div>
+
+        <!-- Main Active Result Display with Subtle Blinking Cursor -->
+        <div class="w-full flex items-center justify-end gap-gutter-xs">
+          <div id="calc-result" class="text-right font-display text-display-lg font-bold text-primary-text tabular-nums leading-none break-all">
+            <span data-design-text-token="display-lg">0</span>
+          </div>
+          <span aria-hidden="true" class="inline-block w-0.5 h-12 rounded-full bg-amber-orange animate-cursor-blink shrink-0"></span>
+        </div>
+      </section>
+
+      <!-- Interactive Keypad Grid (Lower ~65%) -->
+      <section id="panel-standard" role="tabpanel" aria-labelledby="tab-standard" aria-label="Calculator keypad" class="flex-[65] px-page-margin pt-gutter-lg pb-gutter-lg flex flex-col justify-end">
+        <!-- Scientific Quick Row (Hidden by default in Standard mode) -->
+        <div id="scientific-row" hidden class="grid grid-cols-4 gap-gutter-grid mb-gutter-grid">
+          <button type="button" data-sci="sin" class="calc-key h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">sin</span>
+          </button>
+          <button type="button" data-sci="cos" class="calc-key h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">cos</span>
+          </button>
+          <button type="button" data-sci="sqrt" class="calc-key h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">√</span>
+          </button>
+          <button type="button" data-sci="pi" class="calc-key h-12 rounded-squircle bg-number-surface border border-number-border text-muted-text font-body text-body-md flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:text-primary-text">
+            <span data-design-text-token="body-md">π</span>
+          </button>
+        </div>
+
+        <!-- 4x5 Main Keypad Grid -->
+        <div class="grid grid-cols-4 gap-gutter-grid">
+          <!-- Row 1: AC, +/-, %, ÷ -->
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" data-action="clear" class="calc-key h-[72px] rounded-squircle bg-function-surface text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">AC</span>
+          </button>
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" data-action="negate" aria-label="Toggle sign" class="calc-key h-[72px] rounded-squircle bg-function-surface text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">+/-</span>
+          </button>
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" data-action="percent" aria-label="Percent" class="calc-key h-[72px] rounded-squircle bg-function-surface text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">%</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="/" aria-label="Divide" class="calc-key h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">÷</span>
+          </button>
+
+          <!-- Row 2: 7, 8, 9, × -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="7" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">7</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="8" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">8</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="9" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">9</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="*" aria-label="Multiply" class="calc-key h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">×</span>
+          </button>
+
+          <!-- Row 3: 4, 5, 6, − -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="4" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">4</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="5" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">5</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="6" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">6</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="-" aria-label="Subtract" class="calc-key h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">−</span>
+          </button>
+
+          <!-- Row 4: 1, 2, 3, + -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="1" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">1</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="2" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">2</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="3" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">3</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-op="+" aria-label="Add" class="calc-key h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">+</span>
+          </button>
+
+          <!-- Row 5: Backspace, 0, ., = -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-action="backspace" aria-label="Backspace" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span class="material-symbols-outlined text-keypad-label" aria-hidden="true">backspace</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="0" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">0</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-digit="." aria-label="Decimal point" class="calc-key h-[72px] rounded-squircle bg-number-surface border border-number-border text-primary-text font-label text-keypad-label flex items-center justify-center tabular-nums transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+            <span data-design-text-token="keypad-label">.</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-action="equals" aria-label="Equals" class="calc-key h-[72px] rounded-squircle bg-amber-orange text-pure-white font-label text-keypad-label font-bold flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+            <span data-design-text-token="keypad-label">=</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Calculation History Drawer Overlay -->
+  <div id="history-overlay" hidden class="fixed inset-0 bg-obsidian-black/75 z-20 flex justify-center">
+    <div class="w-full max-w-md flex flex-col justify-end">
+      <!-- Calculation History Bottom Drawer -->
+      <section role="dialog" aria-modal="true" aria-labelledby="history-drawer-title" class="relative z-20 w-full bg-number-surface border-t border-number-border rounded-t-squircle px-page-margin pt-gutter-sm pb-gutter-lg safe-area-drawer flex flex-col gap-gutter-md max-h-[78vh]">
+        <!-- Drag Handle -->
+        <div class="w-full flex justify-center py-gutter-xs">
+          <span aria-hidden="true" class="w-10 h-1 rounded-full bg-function-surface"></span>
+        </div>
+
+        <!-- Drawer Header -->
+        <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-display-border">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 id="history-drawer-title" class="font-display text-expression-md font-bold text-primary-text">
+              <span data-design-text-token="expression-md">History</span>
+            </h1>
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" id="history-count-badge" class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-function-surface text-muted-text font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">0 items</span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" id="btn-clear-history" class="px-gutter-sm py-gutter-xs rounded-full bg-transparent text-amber-orange font-body text-body-md transition-colors duration-key-press ease-key-press hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+              <span data-design-text-token="body-md">Clear</span>
+            </button>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="btn-close-history" aria-label="Close history" class="h-10 w-10 rounded-full bg-function-surface text-primary-text flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+              <span class="material-symbols-outlined text-expression-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- History List -->
+        <div id="history-list" hidden class="flex-1 overflow-y-auto flex flex-col gap-gutter-md pr-gutter-xs"></div>
+
+        <!-- Empty State -->
+        <div id="history-empty" class="py-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-keypad-label text-muted-text" aria-hidden="true">history</span>
+          <p class="font-body text-body-md text-muted-text">
+            <span data-design-text-token="body-md">No recent calculations</span>
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Settings & Theme Screen -->
+  <div id="screen-settings" hidden class="min-h-screen w-full max-w-md mx-auto bg-obsidian-black flex flex-col safe-area-shell">
+
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-md border-b border-display-border flex items-center justify-between gap-gutter-sm">
+      <button id="btn-back-settings" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to calculator" class="h-10 w-10 rounded-full bg-number-surface border border-number-border text-primary-text flex items-center justify-center transition-transform duration-key-press ease-key-press active:scale-95 hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+        <span class="material-symbols-outlined text-expression-md" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <h1 class="font-display text-expression-md font-bold text-primary-text">
+        <span data-design-text-token="expression-md">Settings</span>
+      </h1>
+
+      <div class="w-10" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Settings Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Appearance & Theme Section -->
+      <section aria-labelledby="section-appearance" class="flex flex-col gap-gutter-sm">
+        <h2 id="section-appearance" class="font-label text-label-sm text-muted-text uppercase tracking-wider px-gutter-xs">
+          <span data-design-text-token="label-sm">Appearance &amp; Theme</span>
+        </h2>
+
+        <div class="rounded-md bg-number-surface border border-number-border p-gutter-md flex flex-col gap-gutter-md">
+          <!-- Theme Mode Cards -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Color Theme</span>
+            <div class="grid grid-cols-3 gap-gutter-sm" role="radiogroup" aria-label="Color theme">
+              <button type="button" role="radio" aria-checked="true" data-theme-opt="obsidian" class="p-gutter-sm rounded-DEFAULT bg-obsidian-black border border-amber-orange flex flex-col items-center gap-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+                <span class="w-6 h-6 rounded-full bg-obsidian-black border border-number-border flex items-center justify-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-orange"></span>
+                </span>
+                <span class="font-label text-label-sm text-primary-text" data-design-text-token="label-sm">Obsidian</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-theme-opt="graphite" class="p-gutter-sm rounded-DEFAULT bg-obsidian-black border border-number-border flex flex-col items-center gap-gutter-xs transition-colors duration-mode-switch ease-mode-switch hover:border-muted-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+                <span class="w-6 h-6 rounded-full bg-function-surface border border-number-border flex items-center justify-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary-text"></span>
+                </span>
+                <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Graphite</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-theme-opt="system" class="p-gutter-sm rounded-DEFAULT bg-obsidian-black border border-number-border flex flex-col items-center gap-gutter-xs transition-colors duration-mode-switch ease-mode-switch hover:border-muted-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+                <span class="w-6 h-6 rounded-full bg-number-surface border border-number-border flex items-center justify-center">
+                  <span class="material-symbols-outlined text-label-sm text-muted-text" aria-hidden="true">contrast</span>
+                </span>
+                <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">System</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-display-border"></div>
+
+          <!-- Button Shape Segmented Control -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Key Shape</span>
+            <div role="tablist" aria-label="Key shape" class="inline-flex items-center p-gutter-xs rounded-full bg-obsidian-black border border-number-border gap-gutter-xs">
+              <button type="button" role="tab" aria-selected="true" data-shape-opt="squircle" class="px-gutter-sm py-gutter-xs rounded-full bg-function-surface text-primary-text font-label text-label-sm transition-colors duration-mode-switch ease-mode-switch">
+                <span data-design-text-token="label-sm">Squircle</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-shape-opt="circle" class="px-gutter-sm py-gutter-xs rounded-full bg-transparent text-muted-text font-label text-label-sm transition-colors duration-mode-switch ease-mode-switch">
+                <span data-design-text-token="label-sm">Circle</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Display & Precision Section -->
+      <section aria-labelledby="section-display" class="flex flex-col gap-gutter-sm">
+        <h2 id="section-display" class="font-label text-label-sm text-muted-text uppercase tracking-wider px-gutter-xs">
+          <span data-design-text-token="label-sm">Display &amp; Precision</span>
+        </h2>
+
+        <div class="rounded-md bg-number-surface border border-number-border divide-y divide-display-border">
+          <!-- Decimal Places -->
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Decimal Precision</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Rounding for final results</span>
+            </div>
+            <div role="tablist" aria-label="Decimal precision" class="inline-flex items-center p-gutter-xs rounded-full bg-obsidian-black border border-number-border gap-gutter-xs">
+              <button type="button" role="tab" aria-selected="true" data-prec="2" class="px-gutter-sm py-gutter-xs rounded-full bg-function-surface text-primary-text font-label text-label-sm tabular-nums">
+                <span data-design-text-token="label-sm">2</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-prec="4" class="px-gutter-sm py-gutter-xs rounded-full bg-transparent text-muted-text font-label text-label-sm tabular-nums">
+                <span data-design-text-token="label-sm">4</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-prec="auto" class="px-gutter-sm py-gutter-xs rounded-full bg-transparent text-muted-text font-label text-label-sm">
+                <span data-design-text-token="label-sm">Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thousands Separator -->
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Thousands Separator</span>
+              <span class="font-label text-label-sm text-muted-text tabular-nums" data-design-text-token="label-sm">Format as 15,207.50</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Thousands separator" data-setting="thousands" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-amber-orange p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-pure-white transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+
+          <!-- Last Result Pill -->
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Last Result Badge</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Show prior answer above formula</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Last result badge" data-setting="lastBadge" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-amber-orange p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-pure-white transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interaction & Feedback Section -->
+      <section aria-labelledby="section-interaction" class="flex flex-col gap-gutter-sm">
+        <h2 id="section-interaction" class="font-label text-label-sm text-muted-text uppercase tracking-wider px-gutter-xs">
+          <span data-design-text-token="label-sm">Interaction &amp; Feedback</span>
+        </h2>
+
+        <div class="rounded-md bg-number-surface border border-number-border divide-y divide-display-border">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Haptic Feedback</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Tactile pulse on keypad tap</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Haptic feedback" data-setting="haptics" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-amber-orange p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-pure-white transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">Keypress Sound</span>
+              <span class="font-label text-label-sm text-muted-text" data-design-text-token="label-sm">Subtle click audio on input</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Keypress sound" data-setting="sound" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-function-surface p-gutter-xs transition-colors duration-mode-switch ease-mode-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-0 rounded-full bg-primary-text transition-transform duration-mode-switch ease-mode-switch"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data & Reset -->
+      <section aria-label="Reset options" class="mt-auto pt-gutter-sm flex flex-col items-center gap-gutter-sm">
+        <button type="button" id="btn-reset-defaults" class="w-full py-gutter-md px-gutter-md rounded-md bg-number-surface border border-number-border text-amber-orange font-body text-body-md flex items-center justify-center gap-gutter-xs transition-colors duration-key-press ease-key-press hover:bg-function-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-orange">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="body-md">Reset Preferences to Default</span>
+        </button>
+
+        <span class="font-label text-label-sm text-muted-text tabular-nums" data-design-text-token="label-sm">
+          Obsidian Calculator v2.4.0
+        </span>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

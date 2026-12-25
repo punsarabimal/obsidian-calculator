@@ -1,0 +1,8 @@
+{
+  "appId": "com.punsarabimal.obsidiancalculator",
+  "appName": "Obsidian Calculator",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#09090B"
+  }
+}
